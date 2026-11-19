@@ -1,46 +1,52 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {supabase} from "./lib/supabase"
 import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
 import Cifra from "./pages/Cifra";
+import { Toaster } from "react-hot-toast";
 
-const musicasIniciais = [
-  {
-    id: 1,
-    titulo: "Oceanos",
-    artista: "Hillsong United",
-    tom: "D",
-    cifra: "D        A\nTua voz me chama\nBm       G\nSobre as águas",
-  },
-  {
-    id: 2,
-    titulo: "Trem Bala",
-    artista: "Ana Vilela",
-    tom: "G",
-    cifra: "G      D\nNão é sobre ter\nEm     C\nTodas as pessoas",
-  },
-  {
-    id: 3,
-    titulo: "Sozinho",
-    artista: "Caetano Veloso",
-    tom: "C",
-    cifra: "C       G\nÀs vezes no silêncio\nAm      F\nda noite",
-  },
-];
+
 
 export default function App() {
-  const [musicas, setMusicas] = useState(musicasIniciais);
+  const [musicas, setMusicas] = useState([]);
+
+  useEffect(() => {
+  async function carregarMusicas() {
+    const { data, error } = await supabase
+      .from("songs")
+      .select("*")
+      .order("titulo");
+
+    if (error) {
+      console.error("Erro ao buscar músicas:", error.message);
+      return;
+    }
+    setMusicas(data);
+  }
+
+      carregarMusicas();
+    }, []);
   
   return (
-    <>
-      <Header />
-       <Routes>
-        <Route
-          path="/"
-          element={<Home musicas={musicas} setMusicas={setMusicas} />}
-        />
-         <Route path="/musica/:id" element={<Cifra musicas={musicas} />} />
-        </Routes>
-    </>
-  );
+  <>
+    <Toaster position="top-center"
+      toastOptions={{
+        style: {
+          background: "#1a1a20",
+          color: "#f2f2f2",
+          border: "1px solid #2a2a33",
+        },
+      }} 
+    />
+    <Header />
+    <Routes>
+      <Route
+        path="/"
+        element={<Home musicas={musicas} setMusicas={setMusicas} />}
+      />
+      <Route path="/musica/:id" element={<Cifra musicas={musicas} />} />
+    </Routes>
+  </>
+);
 }
