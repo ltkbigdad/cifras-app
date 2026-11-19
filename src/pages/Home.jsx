@@ -141,7 +141,7 @@ function gerarNomeArquivo(file) {
           onChange={(e) => setArquivo(e.target.files[0])}
         />
         {/* repita para artista e tom */}
-        <BotaoPrimario type="submit">Adicionar música</BotaoPrimario>
+        <BotaoPrimario type="submit">Adicionar música.</BotaoPrimario>
       </Formulario>
     
       <ul>
