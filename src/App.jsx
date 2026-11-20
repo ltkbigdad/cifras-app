@@ -5,6 +5,7 @@ import Header from "./components/Header";
 import Home from "./pages/Home";
 import Cifra from "./pages/Cifra";
 import { Toaster } from "react-hot-toast";
+import Login from "./pages/Login";
 
 
 
@@ -41,11 +42,9 @@ export default function App() {
     />
     <Header />
     <Routes>
-      <Route
-        path="/"
-        element={<Home musicas={musicas} setMusicas={setMusicas} />}
-      />
+      <Route path="/" element={<Home musicas={musicas} setMusicas={setMusicas} />}/>
       <Route path="/musica/:id" element={<Cifra musicas={musicas} />} />
+      <Route path="/login" element={<Login />} />
     </Routes>
   </>
 );
