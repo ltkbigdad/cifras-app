@@ -5,6 +5,7 @@ import Input from "../components/Input"
 import CardMusica from "../components/CardMusica";
 import { supabase } from "../lib/supabase";
 import toast from "react-hot-toast";
+import { useAuth } from "../contexts/AuthContext";
 
  const Conteudo = styled.main`
   padding: ${({ theme }) => theme.spacing.md};
@@ -25,6 +26,7 @@ export default function Home({ musicas, setMusicas }) {
   const [bpm, setBpm] = useState("");
   const [youtube, setYoutube] = useState("");
   const [arquivo, setArquivo] = useState(null);
+  const { user } = useAuth();
  
  async function removerMusica(id) {
   const { error } = await supabase.from("songs").delete().eq("id", id);
@@ -45,7 +47,7 @@ async function adicionarMusica(e) {
   let arquivoPath = null;
 
   if (arquivo) {
-    const nome = gerarNomeArquivo(arquivo);
+    const nome = `${user.id}/${gerarNomeArquivo(arquivo)}`;
     const { error: erroUpload } = await supabase.storage
       .from("partituras")
       .upload(nome, arquivo);
