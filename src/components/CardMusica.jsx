@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
+import BotaoPrimario from "./BotaoPrimario";
 import BotaoPerigo from "./BotaoPerigo";
 
 const Container = styled.li`
@@ -20,9 +21,6 @@ const Info = styled.div`
   flex-direction: column;
 `;
 
-const Titulo = styled.strong`
-  color: ${({ theme }) => theme.colors.text};
-`;
 
 const TituloLink = styled(Link)`
   display: inline-flex;
@@ -38,7 +36,7 @@ const Detalhes = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
 `;
 
-export default function CardMusica({ musica, onRemover }) {
+export default function CardMusica({ musica, onEditar, onRemover }) {
   return (
     <Container>
       <Info>
@@ -48,6 +46,7 @@ export default function CardMusica({ musica, onRemover }) {
           {musica.bpm && ` · ${musica.bpm} BPM`}
         </Detalhes>
       </Info>
+      <BotaoPrimario onClick={onEditar}>Editar</BotaoPrimario>
       <BotaoPerigo onClick={onRemover}>Remover</BotaoPerigo>
     </Container>
   );

@@ -11,13 +11,11 @@ import Login from "./pages/Login";
 
 export default function App() {
   const [musicas, setMusicas] = useState([]);
+  const [status, setStatus] = useState("carregando");
   const { user } = useAuth();
 
   useEffect(() => {
-    if (!user) {
-      setMusicas([]);
-      return;
-    }
+    if (!user) return;
 
     async function carregarMusicas() {
       const { data, error } = await supabase
@@ -26,14 +24,20 @@ export default function App() {
         .order("titulo");
 
       if (error) {
+        setStatus("erro");
         console.error("Erro ao buscar músicas:", error.message);
         return;
       }
       setMusicas(data);
+      setStatus("pronto");
     }
 
     carregarMusicas();
-  }, [user]);
+    return () => {
+      setMusicas([]);
+      setStatus("carregando");
+    };
+  }, [user?.id]);
 
   return (
     <>
@@ -54,7 +58,17 @@ export default function App() {
         <Route element={<RotaProtegida />}>
           <Route
             path="/"
-            element={<Home musicas={musicas} setMusicas={setMusicas} />}
+            element={
+              status === "pronto" ? (
+                <Home musicas={musicas} setMusicas={setMusicas} />
+              ) : (
+                <p style={{ padding: 16 }}>
+                  {status === "erro"
+                    ? "Não foi possível carregar. Recarregue a página."
+                    : "Carregando..."}
+                </p>
+              )
+            }
           />
           <Route path="/musica/:id" element={<Cifra musicas={musicas} />} />
         </Route>

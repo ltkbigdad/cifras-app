@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { useParams, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import BotaoPrimario from "../components/BotaoPrimario";
 import { supabase } from "../lib/supabase";
 
 const Conteudo = styled.main`
@@ -22,10 +23,16 @@ const Detalhes = styled.p`
 
 const Visualizador = styled.iframe`
   width: 100%;
-  height: 80vh;
+  height: ${({ $palco }) => ($palco ? "calc(100dvh - 44px)" : "80vh")};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radius};
   background: ${({ theme }) => theme.colors.surface};
+  ${({ $palco }) => $palco && "position: fixed; left: 0; bottom: 0; z-index: 2;"}
+`;
+
+const BotaoPalco = styled(BotaoPrimario)`
+  display: block;
+  ${({ $palco }) => $palco && "position: fixed; top: 0; right: 0; z-index: 3;"}
 `;
 
 const AbrirNovaAba = styled.a`
@@ -67,6 +74,17 @@ export default function Cifra({ musicas }) {
   buscarUrl();
 }, [musica?.arquivo_path]);
 
+  const [palco, setPalco] = useState(false);
+
+  // modo palco: mantém a tela acesa (onde o navegador permitir)
+  useEffect(() => {
+    if (!palco) return;
+    const trava = navigator.wakeLock?.request("screen").catch(() => null);
+    return () => {
+      trava?.then((t) => t?.release());
+    };
+  }, [palco]);
+
   if (!musica) {
     return (
       <Conteudo>
@@ -97,7 +115,10 @@ export default function Cifra({ musicas }) {
 
       {urlArquivo ? (
         <>
-          <Visualizador src={urlArquivo} title={musica.titulo} />
+          <BotaoPalco $palco={palco} onClick={() => setPalco(!palco)}>
+            {palco ? "Sair do modo palco" : "Modo palco"}
+          </BotaoPalco>
+          <Visualizador $palco={palco} src={urlArquivo} title={musica.titulo} />
           <AbrirNovaAba href={urlArquivo} target="_blank" rel="noreferrer">
             Abrir em tela cheia
           </AbrirNovaAba>

@@ -1,161 +1,124 @@
-import styled from "styled-components";
-import BotaoPrimario from "../components/BotaoPrimario.jsx";
 import { useState } from "react";
-import Input from "../components/Input"
-import CardMusica from "../components/CardMusica";
-import { supabase } from "../lib/supabase";
+import styled from "styled-components";
 import toast from "react-hot-toast";
+import { supabase } from "../lib/supabase";
+import { enviarPdf, apagarPdf } from "../lib/arquivos";
 import { useAuth } from "../contexts/AuthContext";
+import Input from "../components/Input";
+import BotaoPrimario from "../components/BotaoPrimario";
+import BotaoPerigo from "../components/BotaoPerigo";
+import CardMusica from "../components/CardMusica";
+import Modal from "../components/Modal";
+import FormularioMusica from "../components/FormularioMusica";
 
- const Conteudo = styled.main`
+const Conteudo = styled.main`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.md};
+  max-width: 720px;
+  margin: 0 auto;
   padding: ${({ theme }) => theme.spacing.md};
 `;
 
-const Formulario = styled.form`
- display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.sm};
-  margin-bottom: ${({ theme }) => theme.spacing.lg};
-
-`
+const semAcento = (texto) =>
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export default function Home({ musicas, setMusicas }) {
-  const [titulo, setTitulo] = useState("");
-  const [artista, setArtista] = useState("");
-  const [tom, setTom] = useState("");
-  const [bpm, setBpm] = useState("");
-  const [youtube, setYoutube] = useState("");
-  const [arquivo, setArquivo] = useState(null);
   const { user } = useAuth();
- 
- async function removerMusica(id) {
-  const { error } = await supabase.from("songs").delete().eq("id", id);
+  const [busca, setBusca] = useState("");
+  const [editando, setEditando] = useState(null); // null, "nova" ou a música
+  const [removendo, setRemovendo] = useState(null);
 
-  if (error) {
-    toast.error("Não foi possível remover a música.");
-    console.error("Erro ao remover:", error.message);
-    return;
+  // estado derivado: não precisa de outro useState
+  const filtradas = musicas.filter((m) =>
+    semAcento(`${m.titulo} ${m.artista}`).includes(semAcento(busca))
+  );
+
+  async function salvar(dados, arquivo) {
+    const atual = editando === "nova" ? null : editando;
+    let novoPath = null;
+    try {
+      if (arquivo) novoPath = await enviarPdf(user.id, arquivo);
+      const linha = novoPath ? { ...dados, arquivo_path: novoPath } : dados;
+      const tabela = supabase.from("songs");
+      const consulta = atual
+        ? tabela.update(linha).eq("id", atual.id)
+        : tabela.insert(linha);
+      const { data, error } = await consulta.select().single();
+      if (error) throw error;
+
+      // só apaga o PDF antigo depois que a linha foi atualizada
+      if (novoPath) await apagarPdf(atual?.arquivo_path);
+      setMusicas((lista) =>
+        atual ? lista.map((m) => (m.id === data.id ? data : m)) : [...lista, data]
+      );
+      setEditando(null);
+      toast.success("Música salva.");
+    } catch (error) {
+      await apagarPdf(novoPath); // não deixa arquivo órfão
+      toast.error("Não foi possível salvar a música.");
+      console.error("Erro ao salvar:", error.message);
+    }
   }
 
-  setMusicas(musicas.filter((musica) => musica.id !== id));
-  toast.success("Música removida.");
-}
-
-async function adicionarMusica(e) {
-  e.preventDefault();
-
-  let arquivoPath = null;
-
-  if (arquivo) {
-    const nome = `${user.id}/${gerarNomeArquivo(arquivo)}`;
-    const { error: erroUpload } = await supabase.storage
-      .from("partituras")
-      .upload(nome, arquivo);
-
-    if (erroUpload) {
-      toast.error("Não foi possível enviar o PDF.");
-      console.error("Erro no upload:", erroUpload.message);
+  async function remover() {
+    const { id, arquivo_path } = removendo;
+    setRemovendo(null);
+    const { error } = await supabase.from("songs").delete().eq("id", id);
+    if (error) {
+      toast.error("Não foi possível remover a música.");
+      console.error("Erro ao remover:", error.message);
       return;
     }
-    arquivoPath = nome;
+    await apagarPdf(arquivo_path);
+    setMusicas((lista) => lista.filter((m) => m.id !== id));
+    toast.success("Música removida.");
   }
-
-  const { data, error } = await supabase
-    .from("songs")
-    .insert({
-      titulo,
-      artista,
-      tom,
-      bpm: bpm ? Number(bpm) : null,
-      youtube,
-      arquivo_path: arquivoPath,
-    })
-    .select()
-    .single();
-
-  if (error) {
-    toast.error("Não foi possível salvar a música.");
-    console.error("Erro ao salvar:", error.message);
-    return;
-  }
-
-  setMusicas([...musicas, data]);
-  setTitulo("");
-  setArtista("");
-  setTom("");
-  setBpm("");
-  setYoutube("");
-  setArquivo(null);
-  toast.success("Música cadastrada!");
-}
-
-
-
-function gerarNomeArquivo(file) {
-  const nomeLimpo = file.name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9.]+/g, "-")
-    .toLowerCase();
-  return `${Date.now()}-${nomeLimpo}`;
-}
-
 
   return (
     <Conteudo>
-      <h2>Minhas músicas</h2>
-      
+      <Input
+        type="search"
+        aria-label="Buscar por título ou artista"
+        placeholder="Buscar por título ou artista"
+        value={busca}
+        onChange={(e) => setBusca(e.target.value)}
+      />
+      <BotaoPrimario onClick={() => setEditando("nova")}>+ Nova música</BotaoPrimario>
 
-      <Formulario onSubmit={adicionarMusica}>
-        <Input
-          placeholder="Título"
-          value={titulo}
-          onChange={(e) => setTitulo(e.target.value)}
-          required
-        />
-        <Input
-          placeholder="Artista"
-          value={artista}
-          onChange={(e) => setArtista(e.target.value)}
-          required
-        />
-        <Input
-          placeholder="Tom"
-          value={tom}
-          onChange={(e) => setTom(e.target.value)}
-          required
-        />
-        <Input
-          type="number"
-          placeholder="BPM"
-          value={bpm}
-          onChange={(e) => setBpm(e.target.value)}
-        />
-        <Input
-          type="url"
-          placeholder="Link do YouTube"
-          value={youtube}
-          onChange={(e) => setYoutube(e.target.value)}
-        />
-        <Input
-          type="file"
-          accept="application/pdf"
-          onChange={(e) => setArquivo(e.target.files[0])}
-        />
-        {/* repita para artista e tom */}
-        <BotaoPrimario type="submit">Adicionar música.</BotaoPrimario>
-      </Formulario>
-    
+      {musicas.length === 0 && <p>Seu repertório está vazio. Adicione a primeira música.</p>}
+      {musicas.length > 0 && filtradas.length === 0 && <p>Nada encontrado para “{busca}”.</p>}
+
       <ul>
-        {musicas.map((musica) => (
-            <CardMusica 
-              key={musica.id}
-              musica={musica}
-              onRemover={()=> removerMusica(musica.id)}/>
+        {filtradas.map((m) => (
+          <CardMusica
+            key={m.id}
+            musica={m}
+            onEditar={() => setEditando(m)}
+            onRemover={() => setRemovendo(m)}
+          />
         ))}
       </ul>
 
-      
+      {editando && (
+        <Modal onFechar={() => setEditando(null)}>
+          <FormularioMusica
+            musica={editando === "nova" ? null : editando}
+            onSalvar={salvar}
+            onCancelar={() => setEditando(null)}
+          />
+        </Modal>
+      )}
+
+      {removendo && (
+        <Modal onFechar={() => setRemovendo(null)}>
+          <Conteudo as="div">
+            <p>Remover “{removendo.titulo}” e o PDF dela?</p>
+            <BotaoPerigo onClick={remover}>Remover</BotaoPerigo>
+            <BotaoPrimario onClick={() => setRemovendo(null)}>Cancelar</BotaoPrimario>
+          </Conteudo>
+        </Modal>
+      )}
     </Conteudo>
   );
 }
