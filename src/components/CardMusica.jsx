@@ -5,7 +5,7 @@ import BotaoPerigo from "./BotaoPerigo";
 
 const Container = styled.li`
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
   padding: ${({ theme }) => theme.spacing.md};
@@ -16,19 +16,18 @@ const Container = styled.li`
   list-style: none;
 `;
 
-const Info = styled.div`
+const Info = styled(Link)`
+  flex: 1 1 200px;
+  min-height: 44px;
+  justify-content: center;
+  text-decoration: none;
   display: flex;
   flex-direction: column;
 `;
 
 
-const TituloLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+const Titulo = styled.strong`
   color: ${({ theme }) => theme.colors.text};
-  font-weight: 700;
-  text-decoration: none;
 `;
 
 const Detalhes = styled.span`
@@ -39,8 +38,8 @@ const Detalhes = styled.span`
 export default function CardMusica({ musica, onEditar, onRemover }) {
   return (
     <Container>
-      <Info>
-        <TituloLink to={`/musica/${musica.id}`}>{musica.titulo}</TituloLink>
+      <Info to={`/musica/${musica.id}`}>
+        <Titulo>{musica.titulo}</Titulo>
         <Detalhes>
           {musica.artista} · Tom: {musica.tom}
           {musica.bpm && ` · ${musica.bpm} BPM`}

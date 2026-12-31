@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { useParams, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import Navegacao from "../components/Navegacao";
 import BotaoPrimario from "../components/BotaoPrimario";
 import { supabase } from "../lib/supabase";
 
@@ -53,12 +54,13 @@ export default function Cifra({ musicas }) {
 
   const { id } = useParams();
   const musica = musicas.find((m) => m.id === Number(id));
-  const [urlArquivo, setUrlArquivo] = useState("");
+  const [assinada, setAssinada] = useState({ path: "", url: "" });
+  // evita mostrar o PDF da música anterior ao trocar
+  const urlArquivo = assinada.path === musica?.arquivo_path ? assinada.url : "";
 
   useEffect(() => {
   async function buscarUrl() {
     if (!musica?.arquivo_path) {
-      setUrlArquivo("");
       return;
     }
     const { data, error } = await supabase.storage
@@ -69,7 +71,7 @@ export default function Cifra({ musicas }) {
       console.error("Erro ao gerar link:", error.message);
       return;
     }
-    setUrlArquivo(data.signedUrl);
+    setAssinada({ path: musica.arquivo_path, url: data.signedUrl });
   }
   buscarUrl();
 }, [musica?.arquivo_path]);
@@ -113,6 +115,8 @@ export default function Cifra({ musicas }) {
           </LinkYoutube>
         )}
 
+      <Navegacao musicaId={musica.id} palco={palco} />
+
       {urlArquivo ? (
         <>
           <BotaoPalco $palco={palco} onClick={() => setPalco(!palco)}>
@@ -124,7 +128,7 @@ export default function Cifra({ musicas }) {
           </AbrirNovaAba>
         </>
       ) : (
-        <p>Esta música ainda não tem arquivo.</p>
+        <p>{musica.arquivo_path ? "Carregando PDF..." : "Esta música ainda não tem arquivo."}</p>
       )}
     </Conteudo>
   );

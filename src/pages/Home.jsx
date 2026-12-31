@@ -20,6 +20,12 @@ const Conteudo = styled.main`
   padding: ${({ theme }) => theme.spacing.md};
 `;
 
+const Flutuante = styled(BotaoPrimario)`
+  position: sticky;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  min-height: 48px;
+`;
+
 const semAcento = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -84,7 +90,7 @@ export default function Home({ musicas, setMusicas }) {
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
       />
-      <BotaoPrimario onClick={() => setEditando("nova")}>+ Nova música</BotaoPrimario>
+      {busca && <small>{filtradas.length} resultado(s)</small>}
 
       {musicas.length === 0 && <p>Seu repertório está vazio. Adicione a primeira música.</p>}
       {musicas.length > 0 && filtradas.length === 0 && <p>Nada encontrado para “{busca}”.</p>}
@@ -99,6 +105,7 @@ export default function Home({ musicas, setMusicas }) {
           />
         ))}
       </ul>
+      <Flutuante onClick={() => setEditando("nova")}>+ Nova música</Flutuante>
 
       {editando && (
         <Modal onFechar={() => setEditando(null)}>

@@ -1,18 +1,21 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { supabase } from "./lib/supabase";
 import { useAuth } from "./contexts/AuthContext";
+import Abas from "./components/Abas";
 import Header from "./components/Header";
 import RotaProtegida from "./components/RotaProtegida";
 import Home from "./pages/Home";
 import Cifra from "./pages/Cifra";
+import { ListaRepertorios, DetalheRepertorio } from "./pages/Repertorios";
 import Login from "./pages/Login";
 
 export default function App() {
   const [musicas, setMusicas] = useState([]);
   const [status, setStatus] = useState("carregando");
   const { user } = useAuth();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (!user) return;
@@ -70,11 +73,19 @@ export default function App() {
               )
             }
           />
+          <Route path="/repertorios" element={<ListaRepertorios />} />
+          <Route path="/repertorios/:id" element={<DetalheRepertorio musicas={musicas} />} />
           <Route path="/musica/:id" element={<Cifra musicas={musicas} />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {user && !pathname.startsWith("/musica/") && (
+        <>
+          <div style={{ height: 96 }} />
+          <Abas />
+        </>
+      )}
     </>
   );
 }
