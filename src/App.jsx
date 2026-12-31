@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { supabase } from "./lib/supabase";
@@ -7,9 +7,17 @@ import Abas from "./components/Abas";
 import Header from "./components/Header";
 import RotaProtegida from "./components/RotaProtegida";
 import Home from "./pages/Home";
-import Cifra from "./pages/Cifra";
-import { ListaRepertorios, DetalheRepertorio } from "./pages/Repertorios";
 import Login from "./pages/Login";
+
+// telas menos usadas só são baixadas quando abertas
+const Cifra = lazy(() => import("./pages/Cifra"));
+const repertorios = () => import("./pages/Repertorios");
+const ListaRepertorios = lazy(() =>
+  repertorios().then((m) => ({ default: m.ListaRepertorios }))
+);
+const DetalheRepertorio = lazy(() =>
+  repertorios().then((m) => ({ default: m.DetalheRepertorio }))
+);
 
 export default function App() {
   const [musicas, setMusicas] = useState([]);
@@ -40,6 +48,8 @@ export default function App() {
       setMusicas([]);
       setStatus("carregando");
     };
+    // recarrega só quando troca a conta, não a cada renovação do token
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   return (
@@ -55,6 +65,7 @@ export default function App() {
         }}
       />
       <Header />
+      <Suspense fallback={<p style={{ padding: 16 }}>Carregando...</p>}>
       <Routes>
         <Route path="/login" element={<Login />} />
 
@@ -80,6 +91,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
       {user && !pathname.startsWith("/musica/") && (
         <>
           <div style={{ height: 96 }} />
