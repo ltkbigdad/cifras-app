@@ -73,7 +73,7 @@ export default function Login() {
         navigate("/");
       }
     } else {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password: senha,
       });
@@ -81,6 +81,10 @@ export default function Login() {
       if (error) {
         toast.error("Não foi possível criar a conta.");
         console.error("Erro no cadastro:", error.message);
+      } else if (data.session) {
+        // confirmação desligada: o cadastro já vem com a sessão aberta
+        toast.success("Conta criada!");
+        navigate("/");
       } else {
         toast.success("Conta criada! Confira seu e-mail para confirmar.");
         setModo("entrar");
