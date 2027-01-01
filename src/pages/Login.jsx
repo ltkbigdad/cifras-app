@@ -4,6 +4,7 @@ import styled from "styled-components";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import Input from "../components/Input";
+import Logo from "../components/Logo";
 import BotaoPrimario from "../components/BotaoPrimario";
 
 const Conteudo = styled.main`
@@ -12,11 +13,11 @@ const Conteudo = styled.main`
   gap: ${({ theme }) => theme.spacing.md};
   max-width: 420px;
   margin: 0 auto;
-  padding: ${({ theme }) => theme.spacing.lg} ${({ theme }) => theme.spacing.md};
+  padding: 12vh ${({ theme }) => theme.spacing.md};
 `;
 
 const Titulo = styled.h2`
-  color: ${({ theme }) => theme.colors.primary};
+  font-size: 1.5rem;
   text-align: center;
 `;
 
@@ -26,6 +27,10 @@ const Subtitulo = styled.p`
 `;
 
 const Formulario = styled.form`
+  padding: 24px;
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.sm};
@@ -97,6 +102,7 @@ export default function Login() {
 
   return (
     <Conteudo>
+      <div style={{ textAlign: "center" }}><Logo size={56} /></div>
       <Titulo>Meu Repertório</Titulo>
       <Subtitulo>
         {modo === "entrar"

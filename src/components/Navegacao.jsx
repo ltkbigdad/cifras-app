@@ -6,10 +6,11 @@ import BotaoPrimario from "./BotaoPrimario";
 
 const Barra = styled.nav`
   display: flex;
-  justify-content: space-between;
-  gap: ${({ theme }) => theme.spacing.sm};
+  gap: 8px;
+  margin: 12px 0;
+  button { flex: 1; min-height: 56px; }
   ${({ $palco }) =>
-    $palco && "position: fixed; top: 0; left: 0; z-index: 3;"}
+    $palco && "position: fixed; left: 12px; right: 12px; bottom: env(safe-area-inset-bottom); z-index: 22;"}
 `;
 
 export default function Navegacao({ musicaId, palco }) {

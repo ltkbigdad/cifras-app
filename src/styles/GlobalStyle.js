@@ -8,11 +8,16 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   body {
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
     background: ${({ theme }) => theme.colors.background};
     color: ${({ theme }) => theme.colors.text};
     -webkit-tap-highlight-color: transparent;
   }
+
+  input, select { font: inherit; }
+  ul { list-style: none; }
+  h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
+  @media (min-width: 768px) { #root:has(.abas) { padding-left: 16rem; } }
 
   :focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors.primary};

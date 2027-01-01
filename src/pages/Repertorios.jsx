@@ -22,6 +22,20 @@ const Linha = styled.div`
   > :first-child { flex: 1; min-width: 0; }
 `;
 
+const Cartao = styled(Link)`
+  display: block;
+  margin-top: 12px;
+  padding: 20px;
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: 16px;
+  color: ${({ theme }) => theme.colors.text};
+  text-decoration: none;
+  font-weight: 700;
+  small { display: block; color: ${({ theme }) => theme.colors.textMuted}; font-weight: 400; }
+  &:hover { border-color: ${({ theme }) => theme.colors.primary}; }
+`;
+
 const Item = styled(Link)`
   display: flex;
   align-items: center;
@@ -44,7 +58,7 @@ export function ListaRepertorios() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.from("repertorios").select("*").order("nome")
+    supabase.from("repertorios").select("*, repertorio_musicas(count)").order("nome")
       .then(({ data, error }) => (error ? falhou(error) : setLista(data)));
   }, []);
 
@@ -65,7 +79,10 @@ export function ListaRepertorios() {
         <BotaoPrimario type="submit">Criar</BotaoPrimario>
       </Linha>
       {lista.map((r) => (
-        <Item key={r.id} to={`/repertorios/${r.id}`}>{r.nome}</Item>
+        <Cartao key={r.id} to={`/repertorios/${r.id}`}>
+          {r.nome}
+          <small>{r.repertorio_musicas[0]?.count ?? 0} música(s)</small>
+        </Cartao>
       ))}
     </Conteudo>
   );
@@ -75,10 +92,13 @@ export function DetalheRepertorio({ musicas }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [ids, setIds] = useState([]);
+  const [nome, setNome] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const itens = ids.map((s) => musicas.find((m) => m.id === s)).filter(Boolean);
 
   useEffect(() => {
+    supabase.from("repertorios").select("nome").eq("id", id).single()
+      .then(({ data }) => setNome(data?.nome ?? ""));
     buscarItens(id).then(setIds).catch(falhou);
   }, [id]);
 
@@ -116,6 +136,12 @@ export function DetalheRepertorio({ musicas }) {
   return (
     <Conteudo>
       <Item to="/repertorios">← Repertórios</Item>
+      <h2>{nome}</h2>
+      <p>{itens.length} música(s)</p>
+      {itens.length > 0 && (
+        <BotaoPrimario style={{ margin: "12px 0", width: "100%" }}
+          onClick={() => navigate(`/musica/${itens[0].id}?r=${id}&palco=1`)}>▶ Iniciar Modo Palco</BotaoPrimario>
+      )}
       <Seletor value="" disabled={ocupado} aria-label="Adicionar música"
         onChange={(e) => salvarOrdem([...ids, Number(e.target.value)])}>
         <option value="" disabled>Adicionar música...</option>

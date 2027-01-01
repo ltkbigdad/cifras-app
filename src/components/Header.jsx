@@ -1,10 +1,12 @@
 import styled from "styled-components";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import Logo from "./Logo";
 import BotaoPerigo from "./BotaoPerigo";
 
 const Container = styled.header`
   position: sticky;
+  z-index: 10;
   top: 0;
   display: flex;
   align-items: center;
@@ -13,21 +15,25 @@ const Container = styled.header`
   gap: ${({ theme }) => theme.spacing.sm};
   min-height: 44px;
   padding: ${({ theme }) => theme.spacing.md};
-  background: ${({ theme }) => theme.colors.surface};
+  background: ${({ theme }) => theme.colors.background};
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const Titulo = styled.h1`
-  font-size: 1.25rem;
-  color: ${({ theme }) => theme.colors.primary};
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
 `;
 
 export default function Header() {
   const { user } = useAuth();
 
+  if (!user) return null;
+
   return (
     <Container>
-      <Titulo>🎸 Meu Repertório</Titulo>
+      <Titulo><Logo /> Meu Repertório</Titulo>
       {user && (
         <BotaoPerigo onClick={() => supabase.auth.signOut()}>Sair</BotaoPerigo>
       )}

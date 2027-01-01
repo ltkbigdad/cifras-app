@@ -5,7 +5,8 @@ const Dialogo = styled.dialog`
   margin: auto;
   width: min(420px, 92vw);
   padding: ${({ theme }) => theme.spacing.lg};
-  background: ${({ theme }) => theme.colors.background};
+  background: ${({ theme }) => theme.colors.surface};
+  border-radius: 16px !important;
   color: ${({ theme }) => theme.colors.text};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radius};

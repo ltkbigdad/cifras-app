@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Navegacao from "../components/Navegacao";
 import BotaoPrimario from "../components/BotaoPrimario";
@@ -7,6 +7,19 @@ import { supabase } from "../lib/supabase";
 
 const Conteudo = styled.main`
   padding: ${({ theme }) => theme.spacing.md};
+`;
+
+const Palco = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #000;
+  padding: 6px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  button { flex-shrink: 0; }
+  strong { align-self: flex-start; line-height: 44px; overflow: hidden; white-space: nowrap; }
 `;
 
 const Voltar = styled(Link)`
@@ -24,16 +37,16 @@ const Detalhes = styled.p`
 
 const Visualizador = styled.iframe`
   width: 100%;
-  height: ${({ $palco }) => ($palco ? "calc(100dvh - 44px)" : "80vh")};
+  height: 75vh;
   border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radius};
+  border-radius: 16px;
   background: ${({ theme }) => theme.colors.surface};
-  ${({ $palco }) => $palco && "position: fixed; left: 0; bottom: 0; z-index: 2;"}
+  ${({ $palco }) => $palco && "position: fixed; left: 0; top: 56px; height: calc(100dvh - 140px); border: 0; border-radius: 0; z-index: 21;"}
 `;
 
 const BotaoPalco = styled(BotaoPrimario)`
   display: block;
-  ${({ $palco }) => $palco && "position: fixed; top: 0; right: 0; z-index: 3;"}
+  margin: 12px 0;
 `;
 
 const AbrirNovaAba = styled.a`
@@ -53,6 +66,7 @@ const LinkYoutube = styled.a`
 export default function Cifra({ musicas }) {
 
   const { id } = useParams();
+  const [params] = useSearchParams();
   const musica = musicas.find((m) => m.id === Number(id));
   const [assinada, setAssinada] = useState({ path: "", url: "" });
   // evita mostrar o PDF da música anterior ao trocar
@@ -76,7 +90,7 @@ export default function Cifra({ musicas }) {
   buscarUrl();
 }, [musica?.arquivo_path]);
 
-  const [palco, setPalco] = useState(false);
+  const [palco, setPalco] = useState(params.has("palco"));
 
   // modo palco: mantém a tela acesa (onde o navegador permitir)
   useEffect(() => {
@@ -117,11 +131,15 @@ export default function Cifra({ musicas }) {
 
       <Navegacao musicaId={musica.id} palco={palco} />
 
+      {palco && (
+        <Palco>
+          <BotaoPrimario onClick={() => setPalco(false)}>← Sair do Palco</BotaoPrimario>
+          <strong>{musica.titulo} · {musica.tom}</strong>
+        </Palco>
+      )}
       {urlArquivo ? (
         <>
-          <BotaoPalco $palco={palco} onClick={() => setPalco(!palco)}>
-            {palco ? "Sair do modo palco" : "Modo palco"}
-          </BotaoPalco>
+          <BotaoPalco onClick={() => setPalco(true)}>▶ Modo palco</BotaoPalco>
           <Visualizador $palco={palco} src={urlArquivo} title={musica.titulo} />
           <AbrirNovaAba href={urlArquivo} target="_blank" rel="noreferrer">
             Abrir em tela cheia

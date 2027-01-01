@@ -1,13 +1,10 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import BotaoPrimario from "./BotaoPrimario";
-import BotaoPerigo from "./BotaoPerigo";
 
 const Container = styled.li`
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.md};
+    align-items: center;
+  gap: 12px;
   padding: ${({ theme }) => theme.spacing.md};
   margin-bottom: ${({ theme }) => theme.spacing.sm};
   background: ${({ theme }) => theme.colors.surface};
@@ -17,7 +14,8 @@ const Container = styled.li`
 `;
 
 const Info = styled(Link)`
-  flex: 1 1 200px;
+  flex: 1;
+  min-width: 0;
   min-height: 44px;
   justify-content: center;
   text-decoration: none;
@@ -35,18 +33,38 @@ const Detalhes = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
 `;
 
+const Tom = styled.span`
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: ${({ theme }) => theme.radius};
+  background: ${({ theme }) => theme.colors.tint};
+  color: ${({ theme }) => theme.colors.primary};
+  font-weight: 700;
+`;
+
+const Icone = styled.button`
+  width: 40px;
+  height: 44px;
+  background: none;
+  border: 0;
+  color: ${({ theme }) => theme.colors.textMuted};
+  &:hover { color: ${({ theme }) => theme.colors.primary}; }
+`;
+
 export default function CardMusica({ musica, onEditar, onRemover }) {
   return (
     <Container>
+      <Tom title="Tom">{musica.tom}</Tom>
       <Info to={`/musica/${musica.id}`}>
         <Titulo>{musica.titulo}</Titulo>
         <Detalhes>
-          {musica.artista} · Tom: {musica.tom}
-          {musica.bpm && ` · ${musica.bpm} BPM`}
+          {musica.artista}{musica.bpm && ` • ${musica.bpm} BPM`} • {musica.arquivo_path ? "PDF" : "Sem PDF"}
         </Detalhes>
       </Info>
-      <BotaoPrimario onClick={onEditar}>Editar</BotaoPrimario>
-      <BotaoPerigo onClick={onRemover}>Remover</BotaoPerigo>
+      <Icone onClick={onEditar} aria-label="Editar">✎</Icone>
+      <Icone onClick={onRemover} aria-label="Remover">✕</Icone>
     </Container>
   );
 }

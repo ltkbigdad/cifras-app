@@ -36,14 +36,14 @@ export default function FormularioMusica({ musica, onSalvar, onCancelar }) {
     <Formulario onSubmit={enviar}>
       <h3>{musica ? "Editar música" : "Nova música"}</h3>
       {campos.map(({ nome, rotulo, ...props }) => (
+        <label key={nome}>
+          <small>{rotulo}</small>
         <Input
-          key={nome}
           {...props}
-          aria-label={rotulo}
-          placeholder={rotulo}
           value={dados[nome]}
           onChange={(e) => setDados({ ...dados, [nome]: e.target.value })}
         />
+        </label>
       ))}
       <Input
         type="file"

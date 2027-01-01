@@ -1,17 +1,6 @@
 export const theme = {
-  colors: {
-    background: "#0f0f12",
-    surface: "#1a1a20",
-    primary: "#f5a623",
-    text: "#f2f2f2",
-    textMuted: "#9a9aa5",
-    border: "#2a2a33",
-    danger: "#e5484d"
-  },
-  spacing: {
-    sm: "8px",
-    md: "16px",
-    lg: "24px",
-  },
+  colors: { background: "#09090b", surface: "#18181b", primary: "#f59e0b", text: "#fafafa",
+    textMuted: "#a1a1aa", border: "#27272a", danger: "#f87171", tint: "rgba(245,158,11,.12)" },
+  spacing: { sm: "8px", md: "16px", lg: "24px" },
   radius: "12px",
 };

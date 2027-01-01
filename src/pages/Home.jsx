@@ -26,6 +26,19 @@ const Flutuante = styled(BotaoPrimario)`
   min-height: 48px;
 `;
 
+const Filtros = styled.div`
+  display: flex;
+  gap: 8px;
+  button {
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid ${({ theme }) => theme.colors.border};
+    background: ${({ theme }) => theme.colors.surface};
+    color: ${({ theme }) => theme.colors.textMuted};
+  }
+  button[aria-pressed="true"] { background: ${({ theme }) => theme.colors.primary}; color: #09090b; }
+`;
+
 const semAcento = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -33,11 +46,13 @@ export default function Home({ musicas, setMusicas }) {
   const { user } = useAuth();
   const [busca, setBusca] = useState("");
   const [editando, setEditando] = useState(null); // null, "nova" ou a música
+  const [soPdf, setSoPdf] = useState(false);
   const [removendo, setRemovendo] = useState(null);
 
   // estado derivado: não precisa de outro useState
   const filtradas = musicas.filter((m) =>
-    semAcento(`${m.titulo} ${m.artista}`).includes(semAcento(busca))
+    (!soPdf || m.arquivo_path) &&
+    semAcento(`${m.titulo} ${m.artista} ${m.tom}`).includes(semAcento(busca))
   );
 
   async function salvar(dados, arquivo) {
@@ -83,6 +98,10 @@ export default function Home({ musicas, setMusicas }) {
 
   return (
     <Conteudo>
+      <div>
+        <h2>Músicas</h2>
+        <small>{musicas.length} cadastradas</small>
+      </div>
       <Input
         type="search"
         aria-label="Buscar por título ou artista"
@@ -90,6 +109,10 @@ export default function Home({ musicas, setMusicas }) {
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
       />
+      <Filtros>
+        <button aria-pressed={!soPdf} onClick={() => setSoPdf(false)}>Todas</button>
+        <button aria-pressed={soPdf} onClick={() => setSoPdf(true)}>Com PDF</button>
+      </Filtros>
       {busca && <small>{filtradas.length} resultado(s)</small>}
 
       {musicas.length === 0 && <p>Seu repertório está vazio. Adicione a primeira música.</p>}

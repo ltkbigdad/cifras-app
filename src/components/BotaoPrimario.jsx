@@ -7,7 +7,8 @@ const BotaoPrimario = styled.button`
   color: ${({ theme }) => theme.colors.background};
   border: none;
   border-radius: ${({ theme }) => theme.radius};
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 0.875rem;
 `;
 
 export default BotaoPrimario;
